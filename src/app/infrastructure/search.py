@@ -37,8 +37,6 @@ class PostgresSearchService:
         :return: Кортеж (список товаров, общее количество)
         :rtype: tuple[list[ProductModel], int]
         """
-            Tuple of (products list, total count)
-        """
         tsquery = func.plainto_tsquery('english', query)
         
         search_filter = ProductModel.search_vector.op('@@')(tsquery)

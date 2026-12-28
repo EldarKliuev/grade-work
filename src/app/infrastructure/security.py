@@ -96,7 +96,7 @@ class JWTTokenService:
             return payload
         except jwt.ExpiredSignatureError:
             raise ExpiredTokenError()
-        except jwt.JWTError:
+        except jwt.PyJWTError:
             raise InvalidTokenError()
     
     def get_subject(self, token: str) -> str:

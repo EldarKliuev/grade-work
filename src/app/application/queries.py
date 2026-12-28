@@ -12,6 +12,7 @@ from uuid import UUID
 
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from src.app.application.dto import PaginationDTO, SearchProductsDTO
 from src.app.domain.value_objects import Pagination
@@ -281,7 +282,11 @@ class GetCartQueryService:
     
     async def __call__(self, user_id: UUID) -> CartReadModel | None:
         """Get cart for user"""
-        stmt = select(CartModel).where(CartModel.user_id == user_id)
+        stmt = (
+            select(CartModel)
+            .where(CartModel.user_id == user_id)
+            .options(selectinload(CartModel.items))
+        )
         result = await self.session.execute(stmt)
         cart = result.scalar_one_or_none()
         
@@ -337,6 +342,7 @@ class ListOrdersQueryService:
         stmt = (
             select(OrderModel)
             .where(OrderModel.user_id == user_id)
+            .options(selectinload(OrderModel.items))
             .order_by(OrderModel.created_at.desc())
             .offset(page.offset)
             .limit(page.limit)
